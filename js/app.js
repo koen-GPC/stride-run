@@ -77,7 +77,9 @@ S.app = (() => {
     window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applyTheme(st.theme));
     U.$('#livePill').onclick = () => (location.hash = '#/record');
     S.tracker.on(livePill);
-    await S.social.init(); // handles ?join= invite links and restores the signed-in session
+    // Handles ?join= invite links and restores the signed-in session — but never let a slow or unreachable
+    // sign-in service hold up the app: recording must always work, online or not.
+    await Promise.race([S.social.init(), new Promise((r) => setTimeout(r, 1500))]);
     window.addEventListener('hashchange', render);
     if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/record');
     await render();

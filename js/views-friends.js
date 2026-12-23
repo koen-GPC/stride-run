@@ -2,7 +2,12 @@ S.views.friends = {
   tab: 'friends', titleKey: 'tab.friends',
   async render(main) {
     const U = S.util, F = S.social;
-    await F.init();
+    const ok = await Promise.race([F.init().then(() => true), new Promise((r) => setTimeout(() => r(false), 8000))]);
+    if (!ok) {
+      main.innerHTML = `<div class="empty"><div class="big">📡</div><p>${t('fr.offline')}</p><button class="btn primary" id="frRetry">${t('fr.retry')}</button></div>`;
+      U.$('#frRetry').onclick = () => location.reload();
+      return;
+    }
 
     if (!F.enabled()) {
       main.innerHTML = `<div class="empty"><div class="big">👥</div><p>${t('fr.notConfigured')}</p><p class="small">${t('fr.notConfigured.d')}</p></div>`;

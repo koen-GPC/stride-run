@@ -2,6 +2,6 @@
 // access is enforced by row level security (see supabase/schema.sql).
 // Leave empty to run Stride fully offline without friends features.
 window.STRIDE_CONFIG = {
-  supabaseUrl: 'https://suwixbbpjvitlvbcfawe.supabase.co',
-  supabaseAnonKey: 'sb_publishable_ZvT3grKjj8F--ijWbcPHeQ_tN2XfSv8',
+  supabaseUrl: 'https://wpondjrdogujgjelpqjm.supabase.co',
+  supabaseAnonKey: 'sb_publishable_bIkJ6o2mqw3GTztKkA2cXw_XZCEYRfq',
 };

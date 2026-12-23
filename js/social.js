@@ -20,11 +20,19 @@ S.social = (() => {
       }
       if (!enabled()) return;
       client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
       });
       const { data } = await client.auth.getSession();
       session = data.session;
-      // Clean ?code=… left behind by a magic-link sign-in.
+      // A magic link lands with #access_token=… (or #error=…) in the URL. Supabase has read it by now;
+      // replace it with the friends screen so the hash router never sees it. The implicit flow means the
+      // link works in whatever browser the mail app opens, not only the one that asked for it.
+      const h = location.hash;
+      if (/access_token=|error_description=|error=/.test(h)) {
+        const err = new URLSearchParams(h.slice(1)).get('error_description');
+        history.replaceState(null, '', location.pathname + location.search + '#/friends');
+        if (err) setTimeout(() => S.util.toast(err.replace(/\+/g, ' '), 5000), 500);
+      }
       if (new URLSearchParams(location.search).has('code')) history.replaceState(null, '', location.pathname + (location.hash || '#/friends'));
       client.auth.onAuthStateChange((_ev, s) => {
         const changed = (s?.user?.id || null) !== (session?.user?.id || null);

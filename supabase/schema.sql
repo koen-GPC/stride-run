@@ -115,3 +115,8 @@ revoke all on function public.create_group(text) from anon;
 revoke all on function public.join_group(text) from anon;
 grant execute on function public.create_group(text) to authenticated;
 grant execute on function public.join_group(text) to authenticated;
+
+-- Newer Supabase projects no longer grant table access to the API roles automatically.
+-- Signed-in users get table privileges; row level security above still decides which rows.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.groups, public.members, public.runs to authenticated;
